@@ -1,0 +1,54 @@
+// De weekstrijd: elke maandag vanaf nul, tot zondagavond 24:00. Wie van je vrienden doet de meeste push-ups? De server telt.
+import { L, num, esc, dateText, dateOf } from '../../i18n.js';
+import { icon } from '../icons.js';
+import { store } from '../../data/store.js';
+import { card, friends, CONTEST_FROM } from '../../online/link.js';
+import { canLive } from '../../online/live.js';
+import { addDays, weekStart } from '../../engine/rules.js';
+import { wearKey, wearOf } from '../../engine/outfit.js';
+import { byLevel, together } from '../../engine/contest.js';
+import { figure, avatar } from '../art.js';
+import { seg, pbar } from '../parts.js';
+import { ui, bar, go, me, li, myWr, today, emptyBox } from './base.js';
+
+const mine = (r) => r.id === store.uid, who = (r) => (mine(r) ? L('Jij', 'You') : esc(card(r.id)?.name || L('Speler', 'Player'))), look = (r) => (mine(r) ? me() : card(r.id) || { name: '?', av: {} });
+// Hoeveel tijd er nog is, in gewone woorden.
+function timeLeft(now = Date.now()) { const e = dateOf(addDays(weekStart(today()), 7)), h = (e - now) / 36e5; return h >= 48 ? L(`nog ${Math.floor(h / 24)} dagen`, `${Math.floor(h / 24)} days left`) : h >= 2 ? L(`nog ${Math.floor(h)} uur`, `${Math.floor(h)} hours left`) : L(`nog ${Math.max(1, Math.round(h * 60))} minuten`, `${Math.max(1, Math.round(h * 60))} minutes left`); }
+// Eén zin over waar je staat. rows staat op volgorde, met de meeste bovenaan.
+function standing(rows) {
+  const i = rows.findIndex(mine), m = rows[i], top = rows.find((r) => !mine(r)); if (!m || !top) return ''; const place = rows.filter((r) => r.n > m.n).length + 1, up = rows.filter((r) => r.n > m.n).at(-1);
+  if (!m.n && !top.n) return L('Nog niemand begonnen', 'Nobody has started yet'); if (place > 1) return L(`${num(up.n - m.n)} achter op ${who(up)}`, `${num(up.n - m.n)} behind ${who(up)}`); return top.n === m.n ? L(`Gelijk met ${who(top)}`, `Tied with ${who(top)}`) : L(`${num(m.n - top.n)} voor op ${who(top)}`, `${num(m.n - top.n)} ahead of ${who(top)}`);
+}
+// Dezelfde zin, maar dan op eigen niveau.
+function levelLine(rows) {
+  const i = rows.findIndex(mine), m = rows[i], x = rows.find((r) => !mine(r)); if (!m || !x) return ''; if (!m.n && !x.n) return L('Nog niemand begonnen', 'Nobody has started yet');
+  const up = i ? rows[i - 1] : x, d = Math.abs(up.pct - m.pct); return i ? (d ? L(`${d}% achter op ${who(up)}`, `${d}% behind ${who(up)}`) : L(`Gelijk met ${who(up)}, die deed er meer`, `Level with ${who(up)}, who did more`)) : d ? L(`${d}% voor op ${who(x)}`, `${d}% ahead of ${who(x)}`) : L(`Gelijk met ${who(x)}, maar jij deed er meer`, `Level with ${who(x)}, but you did more`);
+}
+// Kan het op eigen niveau? Alleen als de server je gewone week kent en er minstens twee zijn met wie het eerlijk kan.
+const fair = (c) => { if (!c?.base) return null; const q = byLevel(c.now, c.base); return q.rows.length > 1 && q.rows.some(mine) ? q : null; };
+const place = (rows) => { const m = rows.find(mine); return rows.filter((r) => r.n > (m?.n || 0)).length + 1; };
+// De regel op Home en bij Uitdagingen. Alleen met minstens één vriend, want alleen is er niets te winnen.
+export function contestLine() {
+  const c = store.contest; if (!store.adapter || !friends().length || today() < CONTEST_FROM || !c || c.now.length < 2) return ''; const p = place(c.now), lead = p === 1 && c.now.find(mine).n > 0, f = fair(c), q = f && f.rows.findIndex(mine) + 1;
+  return `<button class="card tap row" data-a="sub:contest"><span class="ico ${lead ? 'gold' : ''}">${icon(lead ? 'crown' : 'podium')}</span><span class="gr"><h3>${L(`Weekstrijd: je staat ${p}e`, `Weekly contest: you're number ${p}`)}</h3><span class="mute sm">${standing(c.now)}, ${timeLeft()}</span>${q && f.rows.some((r) => r.n) ? `<span class="sm b ${q === 1 && f.rows[0].n ? 'g' : ''}" style="display:block">${L(`Op eigen niveau: ${q}e`, `At your own level: number ${q}`)}</span>` : ''}</span>${go}</button>`;
+}
+export const contestSubs = {
+  contest() {
+    const head = bar(L('Weekstrijd', 'Weekly contest')), c = store.contest, fr = friends(), rule = L('Begint elke maandag op nul. Zondagavond om 24:00 is er een winnaar.', 'Starts at zero every Monday. On Sunday at midnight there is a winner.');
+    if (!store.adapter || store.needsLogin) return `${head}${emptyBox('cloud-off', L('Niet verbonden', 'Not connected'), L('De weekstrijd werkt zodra je online bent en bent ingelogd.', "The weekly contest works once you're online and signed in."))}`;
+    if (!fr.length) return `${head}${emptyBox('podium', L('Tegen wie ga je strijden?', 'Who will you take on?'), `${rule} ${L('Voeg een vriend toe, dan doen jullie allebei vanzelf mee.', 'Add a friend and you both take part automatically.')}`, `<button class="btn p" data-a="sub:friends">${L('Vrienden zoeken', 'Find friends')}</button>`)}`;
+    if (today() < CONTEST_FROM) return `${head}${emptyBox('podium', L('Maandag begint de eerste', 'The first one starts on Monday'), rule)}`;
+    if (!c) return `${head}<p class="mute c">${L('Stand ophalen…', 'Getting the score…')}</p>`;
+    const f = fair(c), lv = !!f && ui.fair !== 'most', rows = lv ? f.rows : c.now, pod = rows.slice(0, 3), order = pod.length === 3 ? [1, 0, 2] : pod.map((_, i) => i), ws = weekStart(today()), rival = rows.find((r) => !mine(r) && r.n) || rows.find((r) => !mine(r)), m = rows.find(mine), top = Math.max(1, ...Array.from({ length: 7 }, (_, i) => Math.max(m.days[addDays(ws, i)] || 0, rival?.days[addDays(ws, i)] || 0))), COL = ['#ffc53d', '#c9d3da', '#c0804a'];
+    const stand = (i) => { const r = pod[i], q = look(r), wr = mine(r) ? myWr() : q.wr || wearKey(wearOf(null, 1, {})), first = i === 0 && r.n > 0; return `<button class="stp p${i}" data-a="${mine(r) ? 'tab:profile' : `user:${esc(r.id)}`}" style="--pc:${COL[i]}">${first ? `<span class="cw">${icon('crown', 30)}</span>` : ''}${figure(0, { wr, label: '' })}<b class="sm cut">${who(r)}</b><span class="bl"><b class="num">${lv ? `${num(r.pct)}%` : num(r.n)}</b><span class="mute xs">${lv ? `${num(r.n)} ${L('van', 'of')} ${num(r.base)}` : 'push-ups'}</span></span></button>`; };
+    const wn = lv ? c.lvWinner : c.winner, wins = Object.entries(lv ? c.lvWins : c.wins).sort((a, b) => b[1] - a[1]).slice(0, 4), wname = wn && (wn === store.uid ? L('Vorige week won jij', 'You won last week') : L(`Vorige week won ${esc(card(wn)?.name || '')}`, `${esc(card(wn)?.name || '')} won last week`)), last = c.last.length > 1, all = f && together(f.rows);
+    return `${head}${f ? seg('fair', [['level', L('Op eigen niveau', 'Own level')], ['most', L('Meeste push-ups', 'Most push-ups')]], lv ? 'level' : 'most', L('Hoe jullie strijden', 'How you compete')) : ''}<p class="mute c">${lv ? L('Jouw gewone week is 100%. Zo is het eerlijk, ook als je net begint.', 'Your usual week is 100%. That keeps it fair, even if you just started.') : rule}</p><div class="pods n${pod.length}">${order.map(stand).join('')}</div><p class="c b">${lv ? levelLine(rows) : standing(rows)}, ${timeLeft()}</p>${lv && f.wait.length ? `<p class="mute sm c">${f.wait.length === 1 ? L(`${who(f.wait[0])} doet vanaf volgende week mee: dan weet ik wat een gewone week is.`, `${who(f.wait[0])} joins next week: then I know what a usual week looks like.`) : L(`${f.wait.length} vrienden doen vanaf volgende week mee.`, `${f.wait.length} friends join next week.`)}</p>` : ''}
+    ${rows.length > 3 ? `<div class="list">${rows.slice(3, 40).map((r) => `<button class="li tap ${mine(r) ? 'me' : ''}" data-a="${mine(r) ? 'tab:profile' : `user:${esc(r.id)}`}"><b class="num mute" style="width:26px">${lv ? rows.indexOf(r) + 1 : rows.filter((x) => x.n > r.n).length + 1}</b>${avatar(look(r), 42)}<h3 class="gr cut">${who(r)}</h3><b class="num" style="font-size:19px">${lv ? `${num(r.pct)}%` : num(r.n)}</b></button>`).join('')}</div>` : ''}
+    ${all?.base ? `<section class="card col"><div class="row sp"><h2>${L('Samen deze week', 'Together this week')}</h2><b class="num nw" style="font-size:19px">${num(all.n)} / ${num(all.base)}</b></div>${pbar(Math.min(1, all.n / all.base))}<p class="mute sm">${all.n >= all.base ? L('Gehaald. Samen al meer dan jullie gewone week.', 'Done. Together already more than your usual week.') : L('Het weekdoel is wat jullie samen in een gewone week doen.', 'The weekly goal is what you do together in a usual week.')}</p></section>` : ''}
+    ${rival ? `<section class="card col"><div class="row sp"><h2>${L('Per dag', 'Per day')}</h2><span class="sm row t8"><i class="kk"></i>${L('jij', 'you')}<i class="kk b"></i>${who(rival)}</span></div><div class="vsd">${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), a = m.days[d] || 0, b = rival.days[d] || 0; return `<span role="img" aria-label="${dateText(dateOf(d), { weekday: 'long' })}: ${L('jij', 'you')} ${a}, ${who(rival)} ${b}"><span><i style="height:${a ? Math.max(5, (a / top) * 100) : 0}%"></i><i class="b" style="height:${b ? Math.max(5, (b / top) * 100) : 0}%"></i></span>${dateText(dateOf(d), { weekday: 'short' }).slice(0, 2)}</span>`; }).join('')}</div></section>` : ''}
+    ${last ? `<section class="card row"><span class="ico gold">${icon('trophy')}</span><span class="gr"><h3>${wname || L('Vorige week was er geen winnaar', 'There was no winner last week')}</h3><span class="mute sm">${c.last.slice(0, 3).map((r) => `${who(r)} ${num(r.n)}`).join(', ')}</span></span></section>` : ''}
+    ${wins.length ? `<section class="col"><h2>${L('Gewonnen weken', 'Weeks won')}</h2><div class="sheetn ${wins.length === 3 ? 'three' : ''}">${wins.map(([id, n]) => `<div class="stat"><b>${num(n)}</b><span>${who({ id })}</span></div>`).join('')}</div></section>` : ''}
+    <div class="list">${canLive() ? li('radio', L('Live duel', 'Live duel'), L('Nu meteen, tegelijk tegen een vriend', 'Right now, at the same time as a friend'), go, 'livepick') : ''}${li('swords', 'Duels', L('24 uur, race, 5 minuten of samen', '24 hours, race, 5 minutes or together'), go, 'sub:duels')}</div>
+    <p class="mute sm">${L(`Alleen goedgekeurde push-ups met de camera tellen, en de server telt ze op. Winnen kan met minstens 20 push-ups en als er iemand anders meedoet.${lv ? ' Je gewone week is het gemiddelde van je laatste vier hele weken, met minstens 40 push-ups en minstens 60% van je beste week. Boven 150% telt niet verder; dan wint wie er meer deed.' : ''} De weekstrijd geeft geen XP en geen rankpunten, wel badges.`, `Only approved camera push-ups count, and the server adds them up. You can win with at least 20 push-ups and when someone else takes part.${lv ? ' Your usual week is the average of your last four full weeks, with at least 40 push-ups and at least 60% of your best week. Anything above 150% no longer counts; then whoever did more wins.' : ''} The contest gives no XP and no rank points, but it does give badges.`)}</p>`;
+  },
+};

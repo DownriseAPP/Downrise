@@ -1,0 +1,23 @@
+// Alle schermen bij elkaar. Tabs staan los, onderliggende schermen in subs.
+import { trainSubs } from './screens/train.js';
+import { planSubs } from './screens/plan.js';
+import { progressSubs } from './screens/progress.js';
+import { statsSubs } from './screens/stats.js';
+import { socialSubs } from './screens/social.js';
+import { settingsSubs } from './screens/settings.js';
+import { startSubs } from './screens/start.js';
+import { board } from './screens/board.js';
+import { collectionSubs } from './screens/collection.js';
+import { chestSubs } from './screens/chests.js';
+import { coachSubs } from './screens/coach.js';
+import { contestSubs } from './screens/contest.js';
+import { recordSubs } from './screens/records.js';
+import { goalSubs } from './screens/goal.js';
+import { insightSubs } from './screens/insight.js';
+export { ui, planView, country } from './screens/base.js';
+export { home } from './screens/home.js';
+export { train } from './screens/train.js';
+export { challenges } from './screens/challenges.js';
+export { stats } from './screens/stats.js';
+export { profile } from './screens/profile.js';
+export const subs = { ...trainSubs, ...planSubs, ...progressSubs, ...statsSubs, ...socialSubs, ...settingsSubs, ...startSubs, ...collectionSubs, ...chestSubs, ...coachSubs, ...contestSubs, ...recordSubs, ...goalSubs, ...insightSubs, board };
