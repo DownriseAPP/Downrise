@@ -75,11 +75,11 @@ export const RANKS = [
 const FROM_OLD = [0, 200, 500, 900, 1450, 2100, 2700, 3300, 3850, 4400], FROM_54 = [0, 200, 550, 1100, 1850, 2400, 2950, 3450, 3900, 4350];
 export const rankFrom = (i, day = dayKey(Date.now())) => (day >= V54_DAY ? FROM_54 : FROM_OLD)[i];
 export const rankOf = (rp, day = dayKey(Date.now())) => (day >= V54_DAY ? FROM_54 : FROM_OLD).reduce((a, n, i) => (rp >= n ? i : a), 0);
-// Elke rank heeft drie divisies: III onderaan, I vlak voor promotie. Immortal staat op zichzelf.
+// Elke rank heeft drie stappen: I onderaan, III vlak voor promotie. d telt af (3, 2, 1): hoeveel stappen er nog zijn. Immortal staat op zichzelf.
 export function division(rp, rank, day = dayKey(Date.now())) {
   const a = rankFrom(rank, day), b = rankFrom(rank + 1, day); if (!b) return { d: 0, name: '', pct: 1, next: 0 };
   const p = Math.max(0, Math.min(0.999, (rp - a) / (b - a))), d = 3 - Math.floor(p * 3);
-  return { d, name: ['', 'I', 'II', 'III'][d], pct: p, next: b - rp };
+  return { d, name: ['', 'III', 'II', 'I'][d], pct: p, next: b - rp };
 }
 export const rankName = (rank, rp, day) => { const d = rp == null ? '' : division(rp, rank, day).name; return RANKS[rank].name + (d ? ' ' + d : ''); };
 // Seizoenspunten per dag. Volume telt bewust maar beperkt mee; regelmaat, techniek en eigen vooruitgang wegen zwaarder.

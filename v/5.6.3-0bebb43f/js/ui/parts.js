@@ -81,7 +81,7 @@ export async function celebrate(events, calm) {
   }
   for (const e of of('target')) list.push({ c: '#39ff6a', pw: 0.5, move: 'slam', art: `<div class="big" style="font-size:min(34vw,150px)">${num(e.n)}</div>`, h: L('Eigen doel gehaald', 'Your own goal reached'), p: `${num(e.n)} ${T(TARGETS[e.kind].unit)}. ${L('Tijd voor een nieuw doel.', 'Time for a new goal.')}`, n: 90 });
   for (const e of of('frame')) list.push({ c: { streak: '#ff7a2e', rank: '#c0804a', total: '#dfe7ea', pure: '#39e6a0', days: '#ffc53d', forge: '#ff7a2e', ult: '#9fd8ff' }[e.id], pw: 0.45, move: 'pop', waves: 1, art: avatar({ name: e.name, av: e.av, fx: e.fx }, 168), h: e.first ? L('Nieuwe rand vrij', 'New frame unlocked') : L('Je rand is gegroeid', 'Your frame has grown'), p: `${T(SPECIALS[e.id].name)}. ${T(SPECIALS[e.id].how)}`, use: e.use, n: 80 });
-  if (rk) list.push({ c: RANKS[rk.rank].color, pw: 0.35 + rk.rank * 0.07, move: 'drop', waves: 2, art: rankEmblem(rk.rank, 220), h: RANKS[rk.rank].name, p: L('Je bent gepromoveerd. De eerste drie dagen kun je niet zakken.', "You've been promoted. You can't drop for the first three days."), n: 120 + rk.rank * 18 });
+  if (rk) list.push({ c: RANKS[rk.rank].color, pw: 0.35 + rk.rank * 0.07, move: 'drop', waves: 2, art: rankEmblem(rk.rank, 220, RANKS[rk.rank + 1] ? 3 : 0), h: RANKS[rk.rank].name, p: L('Je bent gepromoveerd. De eerste drie dagen kun je niet zakken.', "You've been promoted. You can't drop for the first three days."), n: 120 + rk.rank * 18 });
   // Zeldzame badges krijgen elk hun eigen moment, de rest staat samen op één rustig scherm.
   for (const e of big) {
     const a = ACH[e.id], [move, pw, n, snd, long] = SCENE[a.rarity], size = { rare: 168, epic: 184, legendary: 216, mythic: 232 }[a.rarity];

@@ -56,14 +56,22 @@ export function tierBadge(level, size = 56) {
   ${top ? `<path d="M37 27 40.500 14l9.500 8 9.500-8L63 27z" fill="url(#${u}r)"/>` : ''}<text x="50" y="${n === 3 ? 66 : top ? 60 : 57.500}" text-anchor="middle" fill="#fff" class="tn" font-size="${level > 99 ? 21 : r < 40 ? 24 : 27}">${level}</text>${pips}</svg>`;
 }
 export function rankEmblem(r, size = 56, div = 0) {
-  const k = RANKS[r], c = k.color, u = 'r' + ++uid, bars = (r % 5) + 1, wings = r >= 5, crown = r >= 8;
-  const chev = Array.from({ length: Math.min(4, bars) }, (_, i) => `<path d="M34 ${59 - i * 9.5 + (bars > 3 ? 4 : bars < 3 ? -3 : 0)}l16 -10 16 10" fill="none" style="stroke:${i % 2 ? mix(c, 30, '#fff') : c}" stroke-width="5.200" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-  return `<svg class="rank" width="${size}" height="${size}" viewBox="-2 -3 104 106" role="img" aria-label="${k.name}">${metal(u, c)}
-  ${wings ? `<path d="M22 28C7 27 2 38 0 51c8-3 13-1 17 2-6 0-10 4-12 11 7-3 12-1 16 3zM78 28c15-1 20 10 22 23-8-3-13-1-17 2 6 0 10 4 12 11-7-3-12-1-16 3z" fill="url(#${u}r)" stroke="#000" stroke-opacity=".5"/>` : ''}
+  const k = RANKS[r], c = k.color, u = 'r' + ++uid, n = div ? 4 - div : 0, light = mix(c, 28, '#fff'), metalic = `fill="url(#${u}r)" stroke="#000" stroke-opacity=".45"`;
+  // De pijlen zijn je stap binnen de rank: I is er één, III zijn er drie. Een hele rank, zoals op een medaille, heeft een ster.
+  const gap = 15.5, y0 = 52 + ((n - 1) * gap) / 2 - (n > 2 ? 1.5 : 0), arrows = Array.from({ length: n }, (_, i) => `<path d="M35.500 ${(y0 - i * gap).toFixed(1)}l14.500-10.500 14.500 10.500" fill="none" style="stroke:${i === n - 1 && n > 1 ? light : c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const star = `<path d="M50 27.500l6.200 12.800 14 2-10.200 9.900 2.400 14L50 59.600 37.600 66.200l2.400-14-10.200-9.900 14-2z" style="fill:${c}" stroke="${light}" stroke-width="1.600" stroke-linejoin="round"/>`;
+  // Hoe hoger de rank, hoe rijker de rand: klinknagels, een balk, lauwer, een steen, vleugels, punten, een kroon en stralen.
+  const both = (p) => p + `<g transform="matrix(-1 0 0 1 100 0)">${p}</g>`, on = (...l) => l.includes(r);
+  const deco = (on(9) ? Array.from({ length: 12 }, (_, i) => `<path d="M50-1v${i % 2 ? 5 : 9}" transform="rotate(${i * 30} 50 48)" style="stroke:${c}" stroke-width="2.600" stroke-linecap="round" opacity="${i % 2 ? 0.55 : 1}"/>`).join('') : '')
+    + (on(5) ? both(`<path d="M21 34C9 32 4 41 2 52c8-3 13-1 17 2 0-7 0-14 2-20z" ${metalic}/>`) : '')
+    + (on(6, 7, 8, 9) ? both(`<path d="M22 26C7 25 2 36 0 49c8-3 13-1 17 2-6 0-10 4-12 11 7-3 12-1 16 3z" ${metalic}/>`) : '')
+    + (on(3) ? both([[17, 70, 38], [11.500, 57, 18], [10.500, 43, -4]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="4.400" ry="8.400" transform="rotate(${-a} ${x} ${y})" ${metalic}/>`).join('')) : '')
+    + (on(7) ? `<path d="M34 12 39-1l6 9 5-11 5 11 6-9 5 13z" ${metalic}/>` : on(8, 9) ? `<path d="M31 13 34-3l9 8 7-10 7 10 9-8 3 16z" ${metalic}/><g style="fill:${light}"><circle cx="34" cy="-2.500" r="2.200"/><circle cx="50" cy="-4.500" r="2.600"/><circle cx="66" cy="-2.500" r="2.200"/></g>` : '');
+  const front = (on(1) ? [[50, 9.500], [22, 22], [78, 22], [21.500, 50], [78.500, 50], [50, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.500" style="fill:${light}" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>`).join('') : '')
+    + (on(4, 5, 6) ? `<path d="M50-1.500l8.500 8-8.500 11-8.500-11z" style="fill:${light}" stroke="#000" stroke-opacity=".5"/><path d="M50-1.500V17.500l8.500-11z" style="fill:${c}" opacity=".75"/>` : '');
+  return `<svg class="rank" width="${size}" height="${size}" viewBox="-2 -8 104 106" role="img" aria-label="${k.name}${n ? ' ' + 'I'.repeat(n) : ''}">${metal(u, c)}${deco}
   <path d="M50 5 82 18V49C82 70 69 84 50 94 31 84 18 70 18 49V18Z" fill="url(#${u}r)"/><path d="M50 12.500 75.500 23V49.500C75.500 66 65.500 78 50 86 34.500 78 24.500 66 24.500 49.500V23Z" fill="url(#${u}f)" stroke="#000" stroke-opacity=".55" stroke-width="1.600"/>
-  <path d="M50 12.500V86C34.500 78 24.500 66 24.500 49.500V23Z" fill="#fff" opacity=".055"/><path d="M50 14 74 24V40C60 44 40 44 26 40V24Z" fill="url(#${u}g)" opacity=".55"/>
-  ${chev}${bars === 5 || r === 9 ? `<circle cx="50" cy="73" r="4.600" style="fill:${c}"/>` : ''}${crown ? `<path d="M33 13 38-1l12 8 12-8 5 14z" fill="url(#${u}r)" stroke="#000" stroke-opacity=".45"/>` : ''}
-  ${div ? Array.from({ length: 3 }, (_, i) => `<path d="M${36 + i * 14} 97.500l4-4 4 4-4 4z" transform="translate(-4 1)" style="fill:${i < 4 - div ? c : 'var(--c3)'}"/>`).join('') : ''}</svg>`;
+  <path d="M50 12.500V86C34.500 78 24.500 66 24.500 49.500V23Z" fill="#fff" opacity=".055"/><path d="M50 14 74 24V40C60 44 40 44 26 40V24Z" fill="url(#${u}g)" opacity=".55"/>${on(2) ? `<path d="M50 17 71.500 26V49.500C71.500 63.500 63 74 50 81 37 74 28.500 63.500 28.500 49.500V26Z" fill="none" style="stroke:${c}" stroke-width="1.700" opacity=".45"/>` : ''}${n ? arrows : star}${front}</svg>`;
 }
 export { achBadge, lockBadge, RARE, RARES, rareName } from './badges.js';
 export const AV_COLORS = ['#39ff6a', '#4ba3ff', '#ff7a45', '#b57bff', '#ffc53d', '#ff4d6d', '#5fd6c4', '#ff5edb', '#c3ccd1', '#a5e03d', '#7c8cff', '#f2f7f4'];
