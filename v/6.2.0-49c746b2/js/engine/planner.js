@@ -1,0 +1,1 @@
+import{m34 as m}from'../app.js';export const PLANS=m.PLANS,START_LEVELS=m.START_LEVELS,TPL_GOALS=m.TPL_GOALS,cleanTemplate=m.cleanTemplate,recovery=m.recovery,spreadDays=m.spreadDays,startLevel=m.startLevel,strain=m.strain,templateNow=m.templateNow;
