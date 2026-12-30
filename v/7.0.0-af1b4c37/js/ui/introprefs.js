@@ -1,0 +1,1 @@
+import{m65 as m}from'../app.js';export const INTRO_VERSION=m.INTRO_VERSION,cameraAsk=m.cameraAsk,decide=m.decide,markDrawing=m.markDrawing,markSeen=m.markSeen,parsePrefs=m.parsePrefs,planIntro=m.planIntro,savePrefs=m.savePrefs,watchDrawing=m.watchDrawing;

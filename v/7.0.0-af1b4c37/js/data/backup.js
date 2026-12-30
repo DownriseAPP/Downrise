@@ -1,0 +1,1 @@
+import{m1 as m}from'../app.js';export const MAX_SIZE=m.MAX_SIZE,backupText=m.backupText,copies=m.copies,dailyCopy=m.dailyCopy,dropCopies=m.dropCopies,exportCsv=m.exportCsv,fileMade=m.fileMade,lastFile=m.lastFile,rawBackup=m.rawBackup,readBackup=m.readBackup,readCopy=m.readCopy,restore=m.restore;
