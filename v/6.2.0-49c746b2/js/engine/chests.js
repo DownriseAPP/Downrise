@@ -1,1 +1,0 @@
-import{m12 as m}from'../app.js';export const CHEST_HOW=m.CHEST_HOW,CHEST_NAME=m.CHEST_NAME,COMMON_AT=m.COMMON_AT,MYTHIC_RANK=m.MYTHIC_RANK,ODDS=m.ODDS,TIER=m.TIER,draw=m.draw,inside=m.inside,itemOf=m.itemOf,opened=m.opened,tierFor=m.tierFor;

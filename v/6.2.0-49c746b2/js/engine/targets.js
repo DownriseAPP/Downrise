@@ -1,1 +1,0 @@
-import{m40 as m}from'../app.js';export const GROW=m.GROW,LENGTHS=m.LENGTHS,LONG=m.LONG,OF=m.OF,TARGETS=m.TARGETS,cleanTarget=m.cleanTarget,isLong=m.isLong,lenOf=m.lenOf,propose=m.propose,targetState=m.targetState,tooMuch=m.tooMuch,trace=m.trace,wanted=m.wanted;

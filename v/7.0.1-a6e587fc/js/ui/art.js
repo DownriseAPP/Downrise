@@ -1,0 +1,1 @@
+import{m50 as m}from'../app.js';export const AV_COLORS=m.AV_COLORS,AV_ICONS=m.AV_ICONS,RARE=m.RARE,RARES=m.RARES,achBadge=m.achBadge,avatar=m.avatar,figure=m.figure,figureParts=m.figureParts,lockBadge=m.lockBadge,moveFigure=m.moveFigure,rankEmblem=m.rankEmblem,rareName=m.rareName,setupArt=m.setupArt,tierBadge=m.tierBadge;

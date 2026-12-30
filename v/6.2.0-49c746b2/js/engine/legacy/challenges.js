@@ -1,1 +1,0 @@
-import{m25 as m}from'../../app.js';export const JOINABLE=m.JOINABLE,autoEvents=m.autoEvents,dailyChallenges=m.dailyChallenges,eventProgress=m.eventProgress,joinedEvent=m.joinedEvent,scaleOf=m.scaleOf,weeklyChallenges=m.weeklyChallenges;

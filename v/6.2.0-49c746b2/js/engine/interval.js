@@ -1,1 +1,0 @@
-import{m22 as m}from'../app.js';export const PROGRAMS=m.PROGRAMS,SPEED=m.SPEED,ZONES=m.ZONES,blocksOf=m.blocksOf,cleanOwn=m.cleanOwn,held=m.held,nextSpeed=m.nextSpeed,paceOf=m.paceOf,plan=m.plan,speedFor=m.speedFor;

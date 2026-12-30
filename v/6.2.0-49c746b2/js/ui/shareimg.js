@@ -1,1 +1,0 @@
-import{m100 as m}from'../app.js';export const drawResult=m.drawResult,inviteSheet=m.inviteSheet,shareBadge=m.shareBadge,shareImage=m.shareImage,shareMile=m.shareMile,shareRank=m.shareRank,shareSeason=m.shareSeason,shareYear=m.shareYear;

@@ -1,1 +1,0 @@
-import{m31 as m}from'../app.js';export const EVENT_METRIC=m.EVENT_METRIC,JOINABLE=m.JOINABLE,autoEvents=m.autoEvents,dailyChallenges=m.dailyChallenges,difficulty=m.difficulty,eventProgress=m.eventProgress,joinedEvent=m.joinedEvent,monthlyChallenges=m.monthlyChallenges,scaleOf=m.scaleOf,weeklyChallenges=m.weeklyChallenges;

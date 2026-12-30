@@ -1,0 +1,1 @@
+import{m42 as m}from'./app.js';export const L=m.L,T=m.T,ago=m.ago,cap=m.cap,clock=m.clock,dateOf=m.dateOf,dateText=m.dateText,dur=m.dur,esc=m.esc,fmtDay=m.fmtDay,getLang=m.getLang,loc=m.loc,low=m.low,num=m.num,pu=m.pu,setLang=m.setLang;
