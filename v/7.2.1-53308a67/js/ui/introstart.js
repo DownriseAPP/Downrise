@@ -1,0 +1,2 @@
+/* bron c23b9a94497da328 */
+import{intro}from"../deel-UYW2LTBE.js";import{setLang}from"../deel-Y3AF6UN7.js";import"../deel-R5ALMURD.js";import"../deel-7E37P3VB.js";try{setLang(localStorage.getItem("repup-lang")||(navigator.language||"nl").slice(0,2))}catch{}intro();setTimeout(()=>{let w=document.querySelector(".splash[data-wait]");if(!w)return;let b=document.createElement("button");b.className="btn p",b.textContent=/^nl/.test(navigator.language)?"Opnieuw laden":"Reload",b.onclick=()=>location.reload(),w.querySelector(".load")?.replaceWith(b)},2e4);

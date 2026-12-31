@@ -1,1 +1,0 @@
-import{m73 as m}from'../app.js';export const hasNative=m.hasNative,isUnread=m.isUnread,loadRead=m.loadRead,markRead=m.markRead,notes=m.notes,phone=m.phone,schedule=m.schedule,tryNote=m.tryNote,unread=m.unread,whenText=m.whenText;

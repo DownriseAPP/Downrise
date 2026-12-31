@@ -1,0 +1,1 @@
+import{m91 as m}from'../../app.js';export const duelButtons=m.duelButtons,duelName=m.duelName,duelSubs=m.duelSubs,ending=m.ending,lastDay=m.lastDay,left=m.left,paceBox=m.paceBox,ring=m.ring,shut=m.shut;
