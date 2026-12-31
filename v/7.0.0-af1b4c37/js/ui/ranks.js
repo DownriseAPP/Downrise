@@ -1,1 +1,0 @@
-import{m78 as m}from'../app.js';export const FX=m.FX,divOf=m.divOf,layerSrc=m.layerSrc,loadImg=m.loadImg,rankAlt=m.rankAlt,rankHero=m.rankHero,rankHit=m.rankHit,rankImg=m.rankImg,rankSrc=m.rankSrc,shineOn=m.shineOn,stepOf=m.stepOf;
