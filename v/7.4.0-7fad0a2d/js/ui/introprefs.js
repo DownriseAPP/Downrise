@@ -1,1 +1,0 @@
-import{m67 as m}from'../app.js';export const INTRO_VERSION=m.INTRO_VERSION,afterQuiet=m.afterQuiet,cameraAsk=m.cameraAsk,decide=m.decide,gpuQuiet=m.gpuQuiet,markSeen=m.markSeen,parsePrefs=m.parsePrefs,planIntro=m.planIntro,readYou=m.readYou,savePrefs=m.savePrefs,saveYou=m.saveYou,setQuiet=m.setQuiet,watchDrawing=m.watchDrawing;
